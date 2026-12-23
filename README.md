@@ -11,9 +11,9 @@ Pour reprendre le développement : voir [REPRISE.md](REPRISE.md).
 2. **Saint-Lary-Soulan** : snowboard dans les Pyrénées, avec snowpark et rails
 3. **Sainte-Victoire** : mountainboard près d'Aix-en-Provence, avec des crevasses à franchir
 
-3 difficultés (Facile, Normal, Difficile) et 6 riders : Candide, Tonton, Maman, William, Mido, Papy.
+3 difficultés (Facile, Normal, Difficile) et 6 riders : Candide, Tonton, Maman, William, MammyDo, Papy.
 
-Le mode **Facile** est pensé pour les enfants : aucune chute, aucun obstacle, grande zone verte. Mido attire les bonus, Papy ne tombe presque jamais.
+Le mode **Facile** est pensé pour les enfants : aucune chute, aucun obstacle, grande zone verte. MammyDo attire les bonus, Papy ne tombe presque jamais.
 
 ## Commandes
 - **Au sol :** `→` accélère, `←` freine, `↓` se baisser, `Espace` saut

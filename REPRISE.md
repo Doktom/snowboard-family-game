@@ -1,10 +1,11 @@
 # Reprise du projet Glisse Tour
 
 Ce fichier résume l'état du projet pour le reprendre plus tard, seul ou avec un assistant.
-Dernière mise à jour : 22 décembre 2026.
+Dernière mise à jour : 23 décembre 2026.
 
 ## Où on en est
-- **Lot 1 terminé et sur `main`** : sauts plus faciles, riders Mido et Papy, nouveau rendu visuel.
+- **Lot 1 terminé et sur `main`** : sauts plus faciles, riders MammyDo et Papy, nouveau rendu visuel.
+- **Fluidité**, sur `main` : décors, textes et boutons mis en cache, résolution automatique, MammyDo et Papy corrigés.
 - **Prochaine étape : lot 2** (voir plus bas), pas encore commencé.
 
 ## Reprendre le travail
@@ -31,6 +32,12 @@ Tout le jeu est dans ce fichier, dessiné sur un canvas, sans image ni biblioth�
 | `drawBody()` | Dessin des riders |
 | `drawMenu()`, `drawChar()`, `draw()` | Menu, choix du rider, jeu et écran d'arrivée |
 
+## Fluidité
+- `spr()` garde en mémoire une image déjà dessinée (texte, bouton, nuage, objet fixe) : tout ce qui change son aspect doit figurer dans sa clé.
+- `hill()` prépare chaque relief sur 1,4 écran, puis le recopie.
+- `txt(..., slot)` : pour un texte qui change sans arrêt (chrono, vitesse).
+- `adapt()` baisse la résolution (`QL`) si le jeu passe sous 45 images/s.
+
 ## Réglages utiles
 - `GAME_SPEED` (0.8, en bas du fichier) : vitesse globale.
 - `COURSE_LEN` (2.2) : longueur des courses.
@@ -40,7 +47,7 @@ Tout le jeu est dans ce fichier, dessiné sur un canvas, sans image ni biblioth�
   - `late` : délai pendant lequel un saut en retard compte encore.
   - `tol` : tolérance d'angle à l'atterrissage. `pen` : secondes perdues par chute.
   - `kid` : mode enfant, sans chute, avec l'aide « SAUTE ! ».
-- Dans `CH` : `spin` rotation, `jump` saut, `drag` freinage (plus haut = plus lent), `tol` stabilité, `mag` distance d'attraction des bonus (Mido), `st` barres affichées.
+- Dans `CH` : `spin` rotation, `jump` saut, `drag` freinage (plus haut = plus lent), `tol` stabilité, `mag` distance d'attraction des bonus (MammyDo), `st` barres affichées.
 
 Ajouter un rider : l'ajouter **à la fin** de `CH`, car le choix du joueur est enregistré par numéro. L'écran de choix est prévu pour 6 riders.
 
@@ -48,7 +55,7 @@ La progression est enregistrée dans le navigateur (`localStorage`, clé `glisse
 
 ## Points à vérifier
 - Fluidité sur un vrai téléphone et une vraie tablette (testé seulement en simulation).
-- Apparence de Mido et Papy : inventée, à ajuster.
+- Apparence de MammyDo : inventée (chignon gris, lunettes, bandeau), à ajuster.
 - Le son se coupe seulement avec la touche `M` : pas de bouton sur mobile.
 
 ## Idées pour la suite
