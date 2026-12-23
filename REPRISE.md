@@ -6,6 +6,7 @@ Dernière mise à jour : 23 décembre 2026.
 ## Où on en est
 - **Lot 1 terminé et sur `main`** : sauts plus faciles, riders MammyDo et Papy, nouveau rendu visuel.
 - **Fluidité**, sur `main` : décors, textes et boutons mis en cache, résolution automatique, MammyDo et Papy corrigés.
+- **Téléphone** (sur `main`) : bouton son, aide lisible debout, invitation à tourner l'écran, écran d'arrivée adapté.
 - **Prochaine étape : lot 2** (voir plus bas), pas encore commencé.
 
 ## Reprendre le travail
@@ -56,12 +57,11 @@ La progression est enregistrée dans le navigateur (`localStorage`, clé `glisse
 ## Points à vérifier
 - Fluidité sur un vrai téléphone et une vraie tablette (testé seulement en simulation).
 - Apparence de MammyDo : inventée (chignon gris, lunettes, bandeau), à ajuster.
-- Le son se coupe seulement avec la touche `M` : pas de bouton sur mobile.
 
 ## Idées pour la suite
 **Lot 2**
 - Cagnotte d'objets ramassés pour débloquer planches, bonnets et tenues.
-- Musique par piste, sons plus doux, bouton son sur mobile.
+- Musique par piste, sons plus doux.
 
 **Lot 3**
 - Course contre son fantôme ou contre le record d'un autre rider.

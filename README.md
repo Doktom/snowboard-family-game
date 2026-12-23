@@ -20,6 +20,6 @@ Le mode **Facile** est pensé pour les enfants : aucune chute, aucun obstacle, g
 - **En l'air :** `←` `→` rotations (flips), `↓` grab
 - Sauter dans la **zone verte** au bout d'un tremplin donne un **POP PARFAIT**
 - `P` pause, `M` son, `D` difficulté (menu)
-- Mobile : gauche et droite de l'écran pour tourner ou freiner/accélérer, centre pour sauter
+- Mobile : gauche et droite de l'écran pour tourner ou freiner/accélérer, centre pour sauter. Bouton son en haut à droite. Plus confortable avec l'écran couché
 
 Un événement surprise par course (parapentiste, isard, sanglier…), à sauter ou à esquiver en se baissant.
