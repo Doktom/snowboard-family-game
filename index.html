@@ -102,6 +102,9 @@ let trail=[],ph='menu',P,T,score,combo,comboT,boost,turbo,shake=0,pops=[],parts=
 const keys=new Set(),zones=new Map();
 let SAVE={};try{SAVE=JSON.parse(localStorage.getItem('glisse_tour')||'{}');DI=SAVE.di??1;CI=CH[SAVE.ch]?SAVE.ch:0;mute=!!SAVE.mute}catch(e){}
 const save=()=>{try{localStorage.setItem('glisse_tour',JSON.stringify(SAVE))}catch(e){}};
+// rappel des figures, propre à chaque rider : [sauts faits, salto réussi, grab réussi] ; il s'arrête après un salto et un grab réussis, ou après 8 sauts
+const figs=()=>(SAVE.fig??={})[CI]??=[0,0,0];
+function learn(i){const f=figs();if(i?!f[i]:f[0]<9){f[i]++;save()}}
 function toggleMute(){mute=!mute;SAVE.mute=mute;save();snd(660,.1)}
 function pop(t,c='#fff',big=1){pops.push({t,c,big,life:1.6,y:0});if(pops.length>5)pops.shift()}
 function start(i){clearCache();upgrade();build(i);P={x:60,y:0,vx:0,vy:0,a:0,air:false,airT:0,rot:0,grab:0,tum:0,rail:null,rs:0,grind:0,rx:0,rsp:0,jumped:false};P.y=ter(60);setSpeed(140);
@@ -120,13 +123,13 @@ function tryJump(){const pw=330*CH[CI].jump,D=DIFF[DI];let q=-1,lbl='';
   P.vy-=pw*(q<0?1:q==0?.8:1+.6*q);P.vx+=60*Math.max(0,q)}
  else if(!P.jumped&&P.airT<D.late){const k=KICK.find(k=>P.x>k.x+k.w-12&&P.x<k.x+k.w+120);if(k){q=D.kid?.6:.35;lbl=D.kid?'Bon pop':'Pop tardif';if(P.lip)P.vx=P.lip}P.vy=Math.min(P.vy,0)-pw*(k?1.2:1)}
  else return false;
- if(lbl){pop(lbl,q==1?'#76ff03':q>0?'#ffeb3b':'#ff9800',q==1?1.4:1);if(q>0){score+=Math.floor(150*q);boost=Math.min(100,boost+10*q)}if(q==1)shake=Math.max(shake,4)}
- P.jumped=true;P.airT=P.air?P.airT:0;snd(250+500*Math.max(0,q),.14,'square',.05,700+600*Math.max(0,q));return true}
+ if(lbl){learn(0);pop(lbl,q==1?'#76ff03':q>0?'#ffeb3b':'#ff9800',q==1?1.4:1);if(q>0){score+=Math.floor(150*q);boost=Math.min(100,boost+10*q)}if(q==1)shake=Math.max(shake,4)}
+ P.jumped=true;P.kick=!!lbl;P.airT=P.air?P.airT:0;snd(250+500*Math.max(0,q),.14,'square',.05,700+600*Math.max(0,q));return true}
 function burst(n){for(let i=0;i<n;i++){const a=(Math.random()-.5)*2;parts.push({x:P.x+a*16,y:P.y,vx:P.vx*.35+a*190,vy:-50-Math.random()*170,g:420,l:.35+Math.random()*.35,c:L.dust,s:3+Math.random()*5})}}
 function land(d){
  const fl=Math.round(Math.abs(P.rot)/TAU),n=[];
  if(fl)n.push(['','','Double ','Triple ','Quadruple '][Math.min(fl,4)]+(P.rot<0?'Backflip':'Frontflip'));
- if(P.grab>.25)n.push(P.grab>.9?'Method':'Indy');if(P.airT>1.3)n.push('Big Air');
+ if(P.grab>.25)n.push(P.grab>.9?'Method':'Indy');if(P.airT>1.3)n.push('Big Air');if(fl)learn(1);if(P.grab>.25)learn(2);
  if(!n.length){score+=Math.floor(P.airT*40);return 0}
  const perf=Math.abs(d)<.2;combo++;comboT=2.5;
  const pts=Math.floor((fl*500+(P.grab>.25?150+P.grab*250:0)+P.airT*120)*(perf?1.5:1))*combo;
@@ -174,7 +177,7 @@ function update(dt){
  const py=P.y;P.vy+=900*dt;P.x+=P.vx*dt;P.y+=P.vy*dt;
  if(P.air&&P.vy>0)for(const r of RAILS)if(P.x>=r.x&&P.x<=r.x+r.len){const ry=railY(r,P.x);if(py<=ry+3&&P.y>=ry){
   if(P.airT>.22)land(.3);const s=(r.y1-r.y0)/r.len,l=Math.hypot(1,s);P.rs=Math.max(200,P.vx/l+P.vy*s/l);P.rail=r;P.air=false;P.y=ry;P.grind=0;combo++;comboT=2.5;
-  pop('Rail Slide'+(combo>1?'  x'+combo:''),'#ffd54f');snd(900,.1,'square',.04);return}}
+  P.kick=false;pop('Rail Slide'+(combo>1?'  x'+combo:''),'#ffd54f');snd(900,.1,'square',.04);return}}
  const g=gapAt(P.x);if(g&&P.y>g.by+25&&ph=='run'){crash(g.x-450,620);return}
  const gy=ter(P.x);
  if(P.y>=gy-(!P.air&&!P.jumped?4:0)){const s=gslp(P.x),l=Math.hypot(1,s),tx=1/l,ty=s/l,as=Math.atan(s);let bo=0;const landed=P.air;
@@ -428,6 +431,14 @@ function drawMenu(){
  const hs2=Math.max(Math.min(W/45,H/38),12);ctx.fillStyle='rgba(16,24,72,.7)';rr(W*.02,H*.95-hs2*2.8,W*.96,hs2*3.5,hs2);ctx.fill();
  txt(TOUCH?'Au sol : gauche freine, droite accélère · En l\'air : rotation · Centre : saut · Gauche+droite en l\'air : grab':'Au sol : → accélère, ← freine · En l\'air : ← → rotation, ↓ grab · Espace : saut · D difficulté · P pause · M son',W/2,H*.95,hs2);
  txt('Saute dans la zone VERTE au bout du tremplin = POP PARFAIT · ombre verte = bon atterrissage',W/2,H*.95-hs2*1.5,hs2,'#ffeb3b')}
+// rappel des figures : une étiquette par zone de l'écran, à l'approche d'un tremplin, puis pendant le saut ; effacée juste avant le bord pour laisser voir la zone verte
+function trickHint(){const f=figs();if(ph!='run'||f[1]&&f[2]||f[0]>8||EV&&(EV.st=='warn'||EV.st=='active'))return false;
+ if(!(P.air?P.jumped&&P.kick:f[0]<8&&!P.rail&&KICK.some(k=>P.x>k.x-620&&P.x<k.x-200)&&!KICK.some(k=>P.x>=k.x-200&&P.x<k.x+k.w)))return false;
+ const l=zHeld(-1)||keys.has('ArrowLeft'),r=zHeld(1)||keys.has('ArrowRight'),g=zHeld(-1)&&zHeld(1)||keys.has('ArrowDown')||keys.has('KeyG'),
+  tw=TOUCH?W:Math.min(W,660),cw=tw/3,sz=clamp(cw/9.6,11,17),h=sz*2.1,w=Math.min(cw-6,sz*10.5),y=W<H?H*.8:H-Math.max(15,Math.min(W/38,H/26))*1.6-h*.75;
+ txt(TOUCH?'En l\'air, garde le doigt appuyé :':'En l\'air, garde la touche appuyée :',W/2,y-h*.8,sz,'#fff');
+ [['← Salto arrière',l&&!g],[TOUCH?'← + → Grab':'↓ Grab',g],['Salto avant →',r&&!g]].forEach(([t,on],i)=>{const x=W/2+(i-1)*cw;
+  ctx.fillStyle=P.air&&on?'#2e9e3a':'rgba(16,24,72,.75)';rr(x-w/2,y-h/2,w,h,h/2);ctx.fill();txt(t,x,y+sz*.35,sz)});return true}
 function draw(dt=1/60){btns=[];ctx.setTransform(DPR,0,0,DPR,0,0);
  if(ph=='menu'){drawMenu();return}if(ph=='char'){drawChar();return}
  background();
@@ -475,7 +486,7 @@ function draw(dt=1/60){btns=[];ctx.setTransform(DPR,0,0,DPR,0,0);
  if(EV&&EV.st=='active'){const D=EVT[EV.t];txt(D.ic+' '+D.warn,W/2,H*.2,z*1.15,Math.floor(tt*6)%2?'#ff5252':'#fff');txt(D.how,W/2,H*.2+z*1.3,z*.85,'#ffeb3b');
   if(EV.st=='active'){const sx=W*.38+(EV.x-camx)*zz,sy=clamp(H*.58+(EV.y-camy)*zz,z*3,H-z*3);if(sx>W)txt('⚠ '+D.ic+' ◀',W-z*3,sy,z*1.4,'#ff5252');else if(sx<0)txt('▶ '+D.ic+' ⚠',z*3,sy,z*1.4,'#ff5252')}}
  if(zoneT>0&&zoneI>=0){ctx.globalAlpha=Math.min(1,zoneT);txt(L.zones[zoneI]||'',W/2,H*.13,z*1.4,'#fff');ctx.globalAlpha=1}
- if(TOUCH&&T<6&&ph=='run'){ctx.globalAlpha=.5;txt('⟲',W/6,H*.85,z*2);txt('saut',W/2,H*.85,z*1.2);txt('⟳',W*5/6,H*.85,z*2);ctx.globalAlpha=1}
+ if(!trickHint()&&TOUCH&&T<6&&ph=='run'){ctx.globalAlpha=.5;txt('⟲',W/6,H*.85,z*2);txt('saut',W/2,H*.85,z*1.2);txt('⟳',W*5/6,H*.85,z*2);ctx.globalAlpha=1}
  if(ph=='pause'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);txt('PAUSE',W/2,H*.35,z*3);const bw2=Math.min(W*.6,300);
   button(key('Reprendre','P'),W/2-bw2/2,H*.45,bw2,z*2.6,()=>ph='run');button(key('Menu','Échap'),W/2-bw2/2,H*.45+z*3.4,bw2,z*2.6,()=>ph='menu','#fff')}
  if(ph=='end'&&endT<=.8)confetti();

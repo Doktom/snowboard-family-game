@@ -7,6 +7,7 @@ Dernière mise à jour : 23 décembre 2026.
 - **Lot 1 terminé et sur `main`** : sauts plus faciles, riders MammyDo et Papy, nouveau rendu visuel.
 - **Fluidité**, sur `main` : décors, textes et boutons mis en cache, résolution automatique, MammyDo et Papy corrigés.
 - **Téléphone** (sur `main`) : bouton son, aide lisible debout, invitation à tourner l'écran, écran d'arrivée adapté.
+- **Rappel des figures** (branche `feat/rappel-figures`, à valider) : salto arrière, grab et salto avant expliqués pendant les premiers sauts de chaque rider, au doigt comme au clavier (`trickHint()`).
 - **Prochaine étape : lot 2** (voir plus bas), pas encore commencé.
 
 ## Reprendre le travail
